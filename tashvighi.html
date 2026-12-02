@@ -311,6 +311,20 @@
         return '';
     }
 
+    // ★ نرمال‌سازی ردیف‌ها: همه‌ی خانه‌ها متن شوند (عدد/تاریخ در شیت باعث خطا می‌شد)
+    function normCell(v) { return (v === null || v === undefined) ? '' : String(v); }
+    function fmtDate(v) {
+        const s = normCell(v);
+        if (/^\d{4}-\d{2}-\d{2}T/.test(s)) {
+            try { return new Date(s).toLocaleString('fa-IR', { timeZone: 'Asia/Tehran' }); } catch (e) {}
+        }
+        return s;
+    }
+    function normRow(r) {
+        r = Array.isArray(r) ? r : [];
+        return [fmtDate(r[0]), normCell(r[1]), normCell(r[2]), normCell(r[3]), normCell(r[4]), normCell(r[5])];
+    }
+
     function getBadgeClass(type) {
         if (!type) return 'badge-default';
         if (type.includes('تشویق')) return 'badge-تشویق';
@@ -407,7 +421,7 @@
                 return;
             }
             if (data && data.success && data.items) {
-                allRows = data.items;
+                allRows = data.items.map(normRow);
                 updateStats(allRows);
                 applyFilter();
                 const now = new Date();
